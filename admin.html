@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Admin — Jamoussi Architects</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#f4f4f4; color:#2c2c2c; }
+    header { background:#111; color:#fff; padding:1.2rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:1.2rem; font-weight:600; }
+    header button { background:none; border:1px solid #666; color:#fff; padding:0.4rem 1rem; border-radius:4px; cursor:pointer; font-size:0.85rem; }
+    header button:hover { background:#222; }
+    .wrap { max-width:1100px; margin:0 auto; padding:2rem; }
+
+    /* Login */
+    #loginScreen { max-width:380px; margin:8rem auto; background:#fff; padding:2.5rem; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+    #loginScreen h2 { margin-bottom:1.5rem; font-size:1.3rem; text-align:center; }
+    #loginScreen input { width:100%; padding:0.8rem; margin-bottom:1rem; border:1px solid #ddd; border-radius:5px; font-size:0.95rem; }
+    #loginScreen button { width:100%; padding:0.8rem; background:#111; color:#fff; border:none; border-radius:5px; cursor:pointer; font-size:0.95rem; }
+    #loginScreen button:hover { background:#000; }
+    #loginError { color:#c0392b; font-size:0.85rem; margin-top:0.8rem; text-align:center; min-height:1.2em; }
+
+    /* Tabs */
+    .tabs { display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+    .tabs button { padding:0.6rem 1.3rem; border:1px solid #ddd; background:#fff; border-radius:20px; cursor:pointer; font-size:0.85rem; color:#555; }
+    .tabs button.active { background:#111; color:#fff; border-color:#111; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    .card { background:#fff; border-radius:8px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+    .card h3 { font-size:1rem; margin-bottom:1rem; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:0.7rem; margin-bottom:0.8rem; }
+    .form-row input, .form-row select, .form-row textarea { padding:0.6rem; border:1px solid #ddd; border-radius:5px; font-size:0.9rem; width:100%; }
+    .form-row textarea { grid-column:1/-1; min-height:60px; }
+    .btn { background:#111; color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:5px; cursor:pointer; font-size:0.85rem; }
+    .btn:hover { background:#000; }
+    .btn.secondary { background:#fff; color:#111; border:1px solid #ccc; }
+    .btn.danger { background:#c0392b; }
+    .btn.small { padding:0.35rem 0.8rem; font-size:0.78rem; }
+
+    table { width:100%; border-collapse:collapse; font-size:0.87rem; }
+    th, td { text-align:left; padding:0.6rem 0.5rem; border-bottom:1px solid #eee; vertical-align:top; }
+    th { color:#888; font-weight:600; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; }
+    .muted { color:#999; font-size:0.8rem; }
+    .row-actions { display:flex; gap:0.4rem; flex-wrap:wrap; }
+    .badge { display:inline-block; padding:0.15rem 0.6rem; border-radius:10px; font-size:0.72rem; background:#eee; color:#555; }
+    .badge.done { background:#e6f4ea; color:#1e7e34; }
+    .thumb-grid { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem; }
+    .thumb { position:relative; width:70px; height:70px; }
+    .thumb img { width:100%; height:100%; object-fit:cover; border-radius:5px; }
+    .thumb button { position:absolute; top:-6px; right:-6px; background:#c0392b; color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:11px; cursor:pointer; line-height:1; }
+    .empty { color:#999; font-size:0.85rem; padding:1rem 0; }
+    #saveStatus { font-size:0.8rem; color:#1e7e34; margin-left:0.6rem; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <h2>Espace Admin</h2>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Mot de passe">
+    <button onclick="login()">Se connecter</button>
+    <div id="loginError"></div>
+</div>
+
+<div id="dashboard" style="display:none;">
+    <header>
+        <h1>Jamoussi Architects — Administration</h1>
+        <button onclick="logout()">Déconnexion</button>
+    </header>
+    <div class="wrap">
+        <div class="tabs">
+            <button class="tab-btn active" data-panel="panelChantiers">Clients & Chantiers</button>
+            <button class="tab-btn" data-panel="panelPortfolio">Portfolio</button>
+            <button class="tab-btn" data-panel="panelCommandes">Commandes</button>
+        </div>
+
+        <!-- ===== CLIENTS & CHANTIERS ===== -->
+        <div class="panel active" id="panelChantiers">
+            <div class="card">
+                <h3>Ajouter un client + chantier</h3>
+                <div class="form-row">
+                    <input id="newClientCode" placeholder="Code (ex: JAM-2026-014)">
+                    <input id="newClientNom" placeholder="Nom du client">
+                    <input id="newClientEmail" placeholder="Email">
+                    <input id="newClientTel" placeholder="Téléphone">
+                    <input id="newClientTitre" placeholder="Titre du chantier">
+                </div>
+                <button class="btn" onclick="createClientProject()">Ajouter</button>
+                <span id="saveStatus"></span>
+            </div>
+            <div class="card">
+                <h3>Chantiers en cours</h3>
+                <div id="chantiersList" class="empty">Chargement...</div>
+            </div>
+        </div>
+
+        <!-- ===== PORTFOLIO ===== -->
+        <div class="panel" id="panelPortfolio">
+            <div class="card">
+                <h3>Ajouter une réalisation au portfolio</h3>
+                <div class="form-row">
+                    <select id="newPortCategorie">
+                        <option value="bureaux">Bureaux</option>
+                        <option value="villas">Villas</option>
+                        <option value="commerces">Commerces</option>
+                        <option value="residentiel">Résidentiel</option>
+                    </select>
+                    <input id="newPortTitre" placeholder="Titre (ex: Villa avec Piscine)">
+                    <input id="newPortSousTitre" placeholder="Sous-titre (ex: Extérieur & architecture)">
+                    <input type="file" id="newPortFile" accept="image/*">
+                </div>
+                <button class="btn" onclick="addPortfolioItem()">Ajouter</button>
+                <span id="portStatus"></span>
+            </div>
+            <div class="card">
+                <h3>Réalisations publiées</h3>
+                <div id="portfolioList" class="empty">Chargement...</div>
+            </div>
+        </div>
+
+        <!-- ===== COMMANDES ===== -->
+        <div class="panel" id="panelCommandes">
+            <div class="card">
+                <h3>Demandes reçues via le formulaire "Commander"</h3>
+                <div id="commandesList" class="empty">Chargement...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+// ===================================================================
+// AUTH
+// ===================================================================
+async function checkSession() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        loadAll();
+    } else {
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('dashboard').style.display = 'none';
+    }
+}
+
+async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errorEl = document.getElementById('loginError');
+    errorEl.textContent = '';
+
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) {
+        errorEl.textContent = "Email ou mot de passe incorrect.";
+        return;
+    }
+    checkSession();
+}
+
+async function logout() {
+    await supabaseClient.auth.signOut();
+    checkSession();
+}
+
+document.getElementById('loginPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+});
+
+// ===================================================================
+// TABS
+// ===================================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.panel).classList.add('active');
+    });
+});
+
+function loadAll() {
+    loadChantiers();
+    loadPortfolioAdmin();
+    loadCommandes();
+}
+
+// ===================================================================
+// CLIENTS & CHANTIERS
+// ===================================================================
+async function createClientProject() {
+    const code = document.getElementById('newClientCode').value.trim();
+    const nom = document.getElementById('newClientNom').value.trim();
+    const email = document.getElementById('newClientEmail').value.trim();
+    const telephone = document.getElementById('newClientTel').value.trim();
+    const titre = document.getElementById('newClientTitre').value.trim() || 'Projet de ' + nom;
+    const status = document.getElementById('saveStatus');
+
+    if (!code || !nom) {
+        status.style.color = '#c0392b';
+        status.textContent = "Code et nom obligatoires.";
+        return;
+    }
+
+    const { data: client, error: clientError } = await supabaseClient
+        .from('clients').insert([{ code, nom, email, telephone }]).select().single();
+
+    if (clientError) {
+        status.style.color = '#c0392b';
+        status.textContent = clientError.message.includes('duplicate') ? 'Ce code existe déjà.' : 'Erreur : ' + clientError.message;
+        return;
+    }
+
+    await supabaseClient.from('projects').insert([{ client_id: client.id, titre, etape: 1 }]);
+
+    status.style.color = '#1e7e34';
+    status.textContent = 'Ajouté !';
+    document.getElementById('newClientCode').value = '';
+    document.getElementById('newClientNom').value = '';
+    document.getElementById('newClientEmail').value = '';
+    document.getElementById('newClientTel').value = '';
+    document.getElementById('newClientTitre').value = '';
+    loadChantiers();
+}
+
+async function loadChantiers() {
+    const el = document.getElementById('chantiersList');
+    const { data: clients, error } = await supabaseClient.from('clients').select('*').order('created_at', { ascending: false });
+
+    if (error || !clients || clients.length === 0) {
+        el.innerHTML = '<div class="empty">Aucun client pour le moment.</div>';
+        return;
+    }
+
+    const { data: projects } = await supabaseClient.from('projects').select('*');
+    const { data: images } = await supabaseClient.from('project_images').select('*').order('created_at', { ascending: false });
+
+    let html = '<table><thead><tr><th>Client</th><th>Code</th><th>Chantier</th><th>Étape</th><th>Note</th><th>Photos</th><th></th></tr></thead><tbody>';
+
+    clients.forEach(c => {
+        const project = (projects || []).find(p => p.client_id === c.id);
+        const projImages = project ? (images || []).filter(i => i.project_id === project.id) : [];
+        html += `<tr>
+            <td>${c.nom}<br><span class="muted">${c.email || ''} ${c.telephone || ''}</span></td>
+            <td>${c.code}</td>
+            <td>${project ? project.titre : '<span class="muted">—</span>'}</td>
+            <td>${project ? `<select onchange="updateEtape('${project.id}', this.value)">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${n===project.etape?'selected':''}>${n}. ${SUIVI_ETAPES[n-1]}</option>`).join('')}</select>` : '—'}</td>
+            <td>${project ? `<textarea onblur="updateNote('${project.id}', this.value)" style="width:150px; min-height:40px; font-size:0.8rem;">${project.note || ''}</textarea>` : '—'}</td>
+            <td>
+                ${project ? `<input type="file" accept="image/*" onchange="uploadProjectImage('${project.id}', this)" style="font-size:0.75rem; width:130px;">` : ''}
+                <div class="thumb-grid">
+                    ${projImages.map(img => `<div class="thumb"><img src="${img.url}"><button onclick="deleteProjectImage('${img.id}')">&times;</button></div>`).join('')}
+                </div>
+            </td>
+            <td class="row-actions"><button class="btn small danger" onclick="deleteClient('${c.id}')">Supprimer</button></td>
+        </tr>`;
+    });
+
+    html += '</tbody></table>';
+    el.innerHTML = html;
+}
+
+async function updateEtape(projectId, etape) {
+    await supabaseClient.from('projects').update({ etape: parseInt(etape, 10), updated_at: new Date().toISOString() }).eq('id', projectId);
+}
+
+async function updateNote(projectId, note) {
+    await supabaseClient.from('projects').update({ note, updated_at: new Date().toISOString() }).eq('id', projectId);
+}
+
+async function uploadProjectImage(projectId, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const path = `${projectId}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabaseClient.storage.from('chantier-photos').upload(path, file);
+    if (uploadError) { alert('Erreur upload : ' + uploadError.message); return; }
+    const { data: pub } = supabaseClient.storage.from('chantier-photos').getPublicUrl(path);
+    await supabaseClient.from('project_images').insert([{ project_id: projectId, url: pub.publicUrl }]);
+    loadChantiers();
+}
+
+async function deleteProjectImage(imageId) {
+    if (!confirm('Supprimer cette photo ?')) return;
+    await supabaseClient.from('project_images').delete().eq('id', imageId);
+    loadChantiers();
+}
+
+async function deleteClient(clientId) {
+    if (!confirm('Supprimer ce client et son chantier (photos incluses) ?')) return;
+    await supabaseClient.from('clients').delete().eq('id', clientId);
+    loadChantiers();
+}
+
+// ===================================================================
+// PORTFOLIO
+// ===================================================================
+async function addPortfolioItem() {
+    const categorie = document.getElementById('newPortCategorie').value;
+    const titre = document.getElementById('newPortTitre').value.trim();
+    const sousTitre = document.getElementById('newPortSousTitre').value.trim();
+    const file = document.getElementById('newPortFile').files[0];
+    const status = document.getElementById('portStatus');
+
+    if (!titre || !file) {
+        status.style.color = '#c0392b';
+        status.textContent = 'Titre et image obligatoires.';
+        return;
+    }
+
+    const path = `${categorie}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabaseClient.storage.from('portfolio').upload(path, file);
+    if (uploadError) {
+        status.style.color = '#c0392b';
+        status.textContent = 'Erreur upload : ' + uploadError.message;
+        return;
+    }
+    const { data: pub } = supabaseClient.storage.from('portfolio').getPublicUrl(path);
+
+    await supabaseClient.from('portfolio_images').insert([{ categorie, titre, sous_titre: sousTitre, url: pub.publicUrl }]);
+
+    status.style.color = '#1e7e34';
+    status.textContent = 'Ajouté !';
+    document.getElementById('newPortTitre').value = '';
+    document.getElementById('newPortSousTitre').value = '';
+    document.getElementById('newPortFile').value = '';
+    loadPortfolioAdmin();
+}
+
+async function loadPortfolioAdmin() {
+    const el = document.getElementById('portfolioList');
+    const { data, error } = await supabaseClient.from('portfolio_images').select('*').order('ordre', { ascending: true });
+
+    if (error || !data || data.length === 0) {
+        el.innerHTML = '<div class="empty">Aucune réalisation publiée.</div>';
+        return;
+    }
+
+    el.innerHTML = `<div class="thumb-grid" style="gap:1rem;">` + data.map(item => `
+        <div style="width:140px;">
+            <div class="thumb" style="width:140px; height:100px;">
+                <img src="${item.url}">
+                <button onclick="deletePortfolioItem('${item.id}')">&times;</button>
+            </div>
+            <div style="font-size:0.78rem; margin-top:0.3rem;">${item.titre}<br><span class="muted">${item.categorie}</span></div>
+        </div>
+    `).join('') + `</div>`;
+}
+
+async function deletePortfolioItem(id) {
+    if (!confirm('Supprimer cette réalisation du portfolio ?')) return;
+    await supabaseClient.from('portfolio_images').delete().eq('id', id);
+    loadPortfolioAdmin();
+}
+
+// ===================================================================
+// COMMANDES
+// ===================================================================
+async function loadCommandes() {
+    const el = document.getElementById('commandesList');
+    const { data, error } = await supabaseClient.from('commandes').select('*').order('created_at', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+        el.innerHTML = '<div class="empty">Aucune commande reçue.</div>';
+        return;
+    }
+
+    let html = '<table><thead><tr><th>Date</th><th>Client</th><th>Détails</th><th>Description</th><th>Statut</th><th></th></tr></thead><tbody>';
+    data.forEach(c => {
+        const d = new Date(c.created_at).toLocaleDateString('fr-FR');
+        html += `<tr>
+            <td>${d}</td>
+            <td>${c.nom}<br><span class="muted">${c.email}<br>${c.telephone || ''}</span></td>
+            <td>${c.piece || ''}<br>${c.surface ? c.surface + ' m²' : ''}<br>${c.budget || ''}</td>
+            <td style="max-width:220px;">${c.description || ''}</td>
+            <td><span class="badge ${c.traite ? 'done' : ''}">${c.traite ? 'Traité' : 'À traiter'}</span></td>
+            <td class="row-actions">
+                <button class="btn small secondary" onclick="toggleTraite('${c.id}', ${!c.traite})">${c.traite ? 'Marquer à traiter' : 'Marquer traité'}</button>
+                <button class="btn small danger" onclick="deleteCommande('${c.id}')">Supprimer</button>
+            </td>
+        </tr>`;
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+}
+
+async function toggleTraite(id, value) {
+    await supabaseClient.from('commandes').update({ traite: value }).eq('id', id);
+    loadCommandes();
+}
+
+async function deleteCommande(id) {
+    if (!confirm('Supprimer cette commande ?')) return;
+    await supabaseClient.from('commandes').delete().eq('id', id);
+    loadCommandes();
+}
+
+checkSession();
+</script>
+</body>
+</html>
